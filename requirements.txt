@@ -1,0 +1,7 @@
+numpy
+scipy
+rapidfuzz
+pillow
+datasets
+pytest
+pyyaml

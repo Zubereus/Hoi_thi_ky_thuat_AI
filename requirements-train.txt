@@ -1,0 +1,7 @@
+# Install on Colab/Kaggle; these are heavy and may need environment-specific versions.
+torch
+unsloth
+trl
+transformers
+bitsandbytes
+qwen-vl-utils
