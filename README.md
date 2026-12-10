@@ -15,14 +15,20 @@ Install GPU training dependencies separately on Colab or Kaggle with `pip instal
 
 ## Repo map
 
-- `configs/`: submission and SFT settings.
-- `data/`: local golden, synthetic, and processed data; contents are gitignored.
-- `src/vlm_ocr/`: prompts, scoring, dataset helpers, and workflow stubs.
-- `tests/`: small unit tests for normalization, scoring, and prompts.
-- `experiments/log.md`: up to ten submission experiment records.
-- `docs/rules.md`: compact contest rule summary.
-- `notebooks/official_tutorial_qwen2_vl_2b_ocr.ipynb`: official source notebook.
-- `docs/contest_deck.pptx`: contest briefing deck with architecture, dataset, scoring, and submission guidance.
+vlm-ocr-2026/
+├── configs/
+│   └── submission_config.json   # Cấu hình model, prompt, sampling params
+├── data/                        # (Thêm vào .gitignore nếu data nặng)
+│   └── ...                      # Dữ liệu bạn của bạn đã gen
+├── src/
+│   ├── __init__.py
+│   ├── metrics.py               # Hàm normalize_key và bộ chấm điểm BTC
+│   ├── dataset.py               # Hàm đọc data và format hội thoại
+│   └── evaluator.py             # Hàm chạy inference và chấm điểm model
+├── train.py                     # Script chính để chạy fine-tune
+├── evaluate.py                  # Script chạy đánh giá độc lập
+├── requirements.txt             # Danh sách thư viện cần cài
+└── .gitignore                   # Bỏ qua file rác, checkpoints, data nặng
 
 ## Experiment workflow
 
