@@ -1,6 +1,6 @@
 {
   "base_model": "Qwen/Qwen2-VL-2B-Instruct",
-  "lora_path": "team_name/vlm-ocr-lora-v1",
+  "lora_path": "raumania/vlm-ocr-lora-v1",
   "prompts": {
     "part1_schema_guided": {
       "system_prompt": "Bạn là trợ lý trích xuất dữ liệu tài liệu sang JSON chính xác.",
