@@ -1,26 +1,47 @@
-"""Dataset IO helpers; data discovery is intentionally left for later."""
-
 import json
-from pathlib import Path
-from typing import Any
+import os
+from PIL import Image
+from datasets import Dataset, load_dataset
 
 
-def load_golden_samples(path: str | Path = "data/golden_samples") -> list[dict[str, Any]]:
-    """Load JSON/JSONL golden samples from a directory (TODO: define official format)."""
-    sample_path = Path(path)
-    if sample_path.is_file():
-        return load_jsonl(sample_path)
-    return [sample for file_path in sorted(sample_path.glob("*.jsonl")) for sample in load_jsonl(file_path)]
+def load_custom_dataset(data_source: str, val_ratio: float = 0.1, seed: int = 42):
+    jsonl_path = os.path.join(data_source, "data.jsonl")
+    records = []
+    with open(jsonl_path, "r", encoding="utf-8") as f:
+        for line in f:
+            item = json.loads(line)
+            img_path = os.path.join(data_source, item["image_path"])
+            item["image"] = Image.open(img_path).convert("RGB")
+            records.append(item)
+    full_ds = Dataset.from_list(records)
+
+    if len(full_ds) <= 20:
+        return full_ds, full_ds
+
+    split_ds = full_ds.train_test_split(test_size=val_ratio, seed=seed)
+    return split_ds["train"], split_ds["test"]
 
 
-def save_jsonl(path: str | Path, rows: list[dict[str, Any]]) -> None:
-    """Save records as compact UTF-8 JSON Lines."""
-    with Path(path).open("w", encoding="utf-8") as output_file:
-        for row in rows:
-            output_file.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+def build_prompt_messages(sample: dict, config: dict, include_image_obj: bool = True):
+    task = sample["task"]
+    if task == "part1_schema_guided":
+        p_cfg = config["prompts"]["part1_schema_guided"]
+        user_text = p_cfg["user_prompt_template"].replace("{schema}", sample["schema_json"])
+    else:
+        p_cfg = config["prompts"]["part2_schema_induction"]
+        user_text = p_cfg["user_prompt_template"]
+
+    user_content = [{"type": "image", "image": sample["image"]}] if include_image_obj else [{"type": "image"}]
+    user_content.append({"type": "text", "text": user_text})
+    return [
+        {"role": "system", "content": p_cfg["system_prompt"]},
+        {"role": "user", "content": user_content},
+    ]
 
 
-def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
-    """Load UTF-8 JSON Lines records."""
-    with Path(path).open(encoding="utf-8") as input_file:
-        return [json.loads(line) for line in input_file if line.strip()]
+def convert_to_conversation(sample: dict, config: dict):
+    msgs = build_prompt_messages(sample, config=config, include_image_obj=True)
+    msgs.append({"role": "assistant", "content": [{"type": "text", "text": sample["ground_truth_json"]}]})
+    return {"messages": msgs}
+
+    
