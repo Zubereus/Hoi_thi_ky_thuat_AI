@@ -23,6 +23,7 @@ def parse_args():
     parser.add_argument("--finetune_vision", action="store_true", help="Bật train cả Vision Encoder (ViT)")
     parser.add_argument("--hf_repo", type=str, default="", help="Tên repo HuggingFace để push LoRA lên")
     parser.add_argument("--hf_token", type=str, default="", help="Token HuggingFace quyền Write")
+    parser.add_argument("--load_in_4bit", action="store_true", help="Bật quantize 4-bit nếu VRAM < 24GB")
     return parser.parse_args()
 
 
@@ -37,7 +38,8 @@ def main():
     print(f"Số mẫu train: {len(converted_train)} | Số mẫu eval: {len(eval_ds)}")
 
     print("2. Đang tải model và khởi tạo LoRA...")
-    load_in_4bit = torch.cuda.get_device_properties(0).total_memory < 24 * 1024**3
+    load_in_4bit = False
+    
     model, tokenizer = FastVisionModel.from_pretrained(
         "unsloth/Qwen2-VL-2B-Instruct",
         load_in_4bit=load_in_4bit,
