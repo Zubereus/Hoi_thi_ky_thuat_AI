@@ -98,9 +98,12 @@ def main():
     trainer.train()
 
     print("5. Đánh giá sau khi train...")
-    after_summary, _ = run_evaluation(model, tokenizer, eval_ds, config)
+    
+    after_log = os.path.join(args.output_dir, "eval_after.jsonl")
+    after_summary, _ = run_evaluation(model, tokenizer, eval_ds, config, log_path=after_log)
     print("After:", json.dumps(after_summary, ensure_ascii=False, indent=2))
     #print(f"Cải thiện Final Score: {before_summary['final_score']:.4f} -> {after_summary['final_score']:.4f}")
+
 
     print(f"6. Lưu LoRA adapter tại '{args.save_lora_dir}'...")
     model.save_pretrained(args.save_lora_dir)

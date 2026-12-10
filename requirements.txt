@@ -8,3 +8,4 @@ rapidfuzz
 scipy
 pillow
 qwen-vl-utils
+matplotlib
