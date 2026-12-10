@@ -9,7 +9,6 @@ from trl import SFTTrainer, SFTConfig
 from src.dataset import load_custom_dataset, convert_to_conversation
 from src.evaluator import run_evaluation
 
-configs/submission_config.json
 def parse_args():
     parser = argparse.ArgumentParser(description="Train Qwen2-VL-2B for VLM OCR 2026")
     parser.add_argument("--data_source", type=str, default="danny2507/HoiThiKyThuatAI2026_VLM_OCR_golden_samples")
