@@ -15,9 +15,16 @@ def load_custom_dataset(data_source: str, val_ratio: float = 0.1, seed: int = 42
                     item["image"] = Image.open(img_path).convert("RGB")
                     records.append(item)
             full_ds = Dataset.from_list(records)
-    else:
-        full_ds = load_dataset(data_source, split="train")
 
+            if len(full_ds) <= 20:
+                return full_ds, full_ds
+            split_ds = full_ds.train_test_split(test_size=val_ratio, seed=seed)
+            return split_ds["train"], split_ds["test"]
+    ds_dict = load_dataset(data_source)
+    if "train" in ds_dict and "validation" in ds_dict:
+        print(f"Load from {data_source} train and validation")
+        return ds_dict["train"], ds_dict["validation"]
+        full_ds = ds_dict["train"]
     if len(full_ds) <= 20:
         return full_ds, full_ds
 

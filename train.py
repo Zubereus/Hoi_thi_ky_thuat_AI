@@ -43,6 +43,7 @@ def main():
     model, tokenizer = FastVisionModel.from_pretrained(
         "unsloth/Qwen2-VL-2B-Instruct",
         load_in_4bit=load_in_4bit,
+        max_seq_length=4096,
         use_gradient_checkpointing="unsloth",
     )
 
@@ -67,11 +68,11 @@ def main():
     FastVisionModel.for_training(model)
     is_demo = len(converted_train) <= 20
     use_bf16 = torch.cuda.is_bf16_supported()
-
+    collator = UnslothVisionDataCollator(model, tokenizer, resize="max", max_seq_length=4096)
     trainer = SFTTrainer(
         model=model,
         tokenizer=tokenizer,
-        data_collator=UnslothVisionDataCollator(model, tokenizer),
+        data_collator=collator,
         train_dataset=converted_train,
         args=SFTConfig(
             per_device_train_batch_size=args.batch_size,
@@ -92,7 +93,7 @@ def main():
             remove_unused_columns=False,
             dataset_text_field="",
             dataset_kwargs={"skip_prepare_dataset": True},
-            max_length=2048,
+            max_length=4096,
         ),
     )
     trainer.train()
