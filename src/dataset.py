@@ -6,30 +6,33 @@ from datasets import Dataset, load_dataset
 
 def load_custom_dataset(data_source: str, val_ratio: float = 0.1, seed: int = 42):
     if os.path.isdir(data_source):
-            jsonl_path = os.path.join(data_source, "data.jsonl")
-            records = []
-            with open(jsonl_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    item = json.loads(line)
-                    img_path = os.path.join(data_source, item["image_path"])
-                    item["image"] = Image.open(img_path).convert("RGB")
-                    records.append(item)
-            full_ds = Dataset.from_list(records)
+        jsonl_path = os.path.join(data_source, "data.jsonl")
+        records = []
+        with open(jsonl_path, "r", encoding="utf-8") as f:
+            for line in f:
+                item = json.loads(line)
+                img_path = os.path.join(data_source, item["image_path"])
+                item["image"] = Image.open(img_path).convert("RGB")
+                records.append(item)
+        full_ds = Dataset.from_list(records)
 
-            if len(full_ds) <= 20:
-                return full_ds, full_ds
-            split_ds = full_ds.train_test_split(test_size=val_ratio, seed=seed)
-            return split_ds["train"], split_ds["test"]
+        if len(full_ds) <= 20:
+            return full_ds, full_ds
+        split_ds = full_ds.train_test_split(test_size=val_ratio, seed=seed)
+        return split_ds["train"], split_ds["test"]
+
     ds_dict = load_dataset(data_source)
     if "train" in ds_dict and "validation" in ds_dict:
         print(f"Load from {data_source} train and validation")
         return ds_dict["train"], ds_dict["validation"]
-        full_ds = ds_dict["train"]
+
+    full_ds = ds_dict["train"]  # Đã đưa ra ngoài khối if
     if len(full_ds) <= 20:
         return full_ds, full_ds
 
     split_ds = full_ds.train_test_split(test_size=val_ratio, seed=seed)
     return split_ds["train"], split_ds["test"]
+
 
 
 def build_prompt_messages(sample: dict, config: dict, include_image_obj: bool = True):
